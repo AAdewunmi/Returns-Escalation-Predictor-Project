@@ -48,6 +48,7 @@ coverage.xml
 
 # Local portfolio review notes
 /docs/returnhub-graduate-software-engineer-improvement.md
+/docs/software-engineer-review.md
 
 # Shell scripts
 *.sh
