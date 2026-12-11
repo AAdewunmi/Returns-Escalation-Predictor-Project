@@ -46,6 +46,9 @@ coverage.xml
 .vscode/
 .idea/
 
+# Local portfolio review notes
+/docs/returnhub-graduate-software-engineer-improvement.md
+
 # Shell scripts
 *.sh
 !docker/entrypoint.sh
