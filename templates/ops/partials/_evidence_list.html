@@ -25,8 +25,11 @@
                 {{ document.content_type }}
               </span>
               {% if document.file %}
-                <a href="{{ document.file.url }}" class="btn btn-outline-secondary rh-btn-secondary btn-sm">
-                  Open file
+                <a
+                  href="{% url 'case-document-download' case_id=document.return_case_id document_id=document.pk %}"
+                  class="btn btn-outline-secondary rh-btn-secondary btn-sm"
+                >
+                  Download file
                 </a>
               {% endif %}
             </div>
