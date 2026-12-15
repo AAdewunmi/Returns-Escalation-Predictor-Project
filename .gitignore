@@ -27,6 +27,15 @@ db.sqlite3
 db.sqlite3-journal
 media/
 staticfiles/
+private_media/
+
+# Uploaded images and documents
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.pdf
+*.PDF
 
 # Test, lint, and coverage outputs
 .pytest_cache/
