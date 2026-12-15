@@ -1,11 +1,9 @@
 """Coverage tests for core URL delegation."""
 
-import importlib
-
+import pytest
 from django.conf import settings as django_settings
-from django.urls import resolve, reverse
+from django.urls import Resolver404, resolve, reverse
 
-import config.urls as project_urls
 from core.urls import urlpatterns
 
 
@@ -37,26 +35,10 @@ def test_api_health_route_resolves_to_core_health_check() -> None:
     assert resolve("/api/health/").view_name == "core_api:health"
 
 
-def test_config_urls_appends_media_patterns_when_debug(monkeypatch) -> None:
-    """Root URLs should append media-serving patterns in debug mode."""
+def test_config_urls_does_not_serve_media_when_debug(monkeypatch) -> None:
+    """Private uploads should not gain a public URL even in debug mode."""
 
-    sentinel_pattern = object()
+    monkeypatch.setattr(django_settings, "DEBUG", True)
 
-    with monkeypatch.context() as patch:
-        static_calls = []
-
-        def fake_static(prefix: str, *, document_root: str):
-            static_calls.append((prefix, document_root))
-            return [sentinel_pattern]
-
-        patch.setattr("django.conf.urls.static.static", fake_static)
-        patch.setattr(django_settings, "DEBUG", True)
-        patch.setattr(django_settings, "MEDIA_URL", "/media/")
-        patch.setattr(django_settings, "MEDIA_ROOT", "/tmp/returnhub-media")
-
-        reloaded_urls = importlib.reload(project_urls)
-
-        assert reloaded_urls.urlpatterns[-1] is sentinel_pattern
-        assert static_calls == [("/media/", "/tmp/returnhub-media")]
-
-    importlib.reload(project_urls)
+    with pytest.raises(Resolver404):
+        resolve("/media/private-document.pdf")
