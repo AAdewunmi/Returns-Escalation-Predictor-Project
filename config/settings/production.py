@@ -14,7 +14,7 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", ["https://localhost"])
 
 STATIC_ROOT = BASE_DIR / "staticfiles"  # noqa: F405
-MEDIA_ROOT = BASE_DIR / "media"  # noqa: F405
+MEDIA_ROOT = BASE_DIR / "private_media"  # noqa: F405
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True

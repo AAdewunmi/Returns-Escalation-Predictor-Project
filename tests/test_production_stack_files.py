@@ -17,12 +17,12 @@ def test_production_compose_contains_required_services() -> None:
     assert "service_healthy" in compose_text
 
 
-def test_nginx_site_config_exposes_static_media_and_health() -> None:
-    """The Nginx site config should proxy app traffic and expose the health path."""
+def test_nginx_site_config_exposes_static_and_health_but_not_media() -> None:
+    """Nginx serves static files but must not expose private uploaded media."""
     nginx_site = Path("infra/nginx/default.conf").read_text()
 
     assert "location /static/" in nginx_site
-    assert "location /media/" in nginx_site
+    assert "location /media/" not in nginx_site
     assert "location = /api/health/" in nginx_site
     assert "proxy_pass http://returnhub_app;" in nginx_site
 

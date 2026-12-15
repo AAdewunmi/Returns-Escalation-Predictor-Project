@@ -68,6 +68,11 @@ DJANGO_SECURE_HSTS_SECONDS=0
 The production Compose stack builds `Dockerfile.prod`, which installs
 `requirements/prod.txt` instead of the dev dependency set.
 
+Uploaded case files are stored in the `media_volume` at `/app/private_media`
+inside the web container. Nginx does not mount this volume or serve a `/media/`
+path, so uploaded files are not exposed as public static files. A permission-
+checked application download route is required to retrieve them.
+
 ## Canonical compose path
 
 ```bash
