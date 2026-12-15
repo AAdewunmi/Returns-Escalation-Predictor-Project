@@ -5,12 +5,13 @@ from __future__ import annotations
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
-from django.http import Http404, JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
+from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
 from django.views import View
 from django.views.generic import TemplateView
 
-from returns.models import ReturnCase
+from returns.models import EvidenceDocument, ReturnCase
 from returns.services.documents import (
     DocumentServiceError,
     DocumentUploadInput,
@@ -231,3 +232,35 @@ class ReturnCaseDocumentUploadView(LoginRequiredMixin, View):
             success_message=success_message,
             status_code=status_code,
         )
+
+
+class CaseDocumentDownloadView(LoginRequiredMixin, View):
+    """Stream a case document after checking the actor's access and visibility."""
+
+    def get(self, request, case_id: int, document_id: int) -> FileResponse:
+        """Return the requested document only when it is visible to this actor."""
+
+        document = get_object_or_404(
+            EvidenceDocument.objects.select_related(
+                "return_case__customer__user",
+                "return_case__merchant__user",
+            ),
+            pk=document_id,
+            return_case_id=case_id,
+        )
+        visible_document = get_object_or_404(
+            list_documents_for_case(return_case=document.return_case, actor=request.user),
+            pk=document.pk,
+        )
+
+        if not visible_document.file:
+            raise Http404("Document file not found.")
+
+        response = FileResponse(
+            visible_document.file.open("rb"),
+            as_attachment=True,
+            filename=visible_document.original_filename or "download",
+            content_type="application/octet-stream",
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
