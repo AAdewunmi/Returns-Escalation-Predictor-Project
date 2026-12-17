@@ -36,6 +36,7 @@ private_media/
 *.JPEG
 *.pdf
 *.PDF
+*.json
 
 # Test, lint, and coverage outputs
 .pytest_cache/
